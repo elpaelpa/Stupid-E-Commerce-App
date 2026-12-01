@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Campus Supply | Shop{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='shop.js') }}" defer></script>
+</head>
+<body>
+    <div class="top-strip">Campus essentials, all in one place. <span>Corpus Christi, TX</span></div>
+    <header class="site-header">
+        <div class="wrap header-main">
+            <a class="brand" href="{{ url_for('home') }}">campus<span>supply</span><small>THE STUDENT STORE</small></a>
+            <form class="header-search" action="{{ url_for('home') }}" method="get" role="search">
+                <label class="sr-only" for="site-search">Search products</label>
+                <input id="site-search" type="search" name="name" value="{{ name|default('') }}" placeholder="Search for a product" maxlength="100">
+                <button type="submit" aria-label="Search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+            </form>
+            <button class="bag-button" id="open-bag" type="button" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 7h14l1 14H4L5 7Z"/><path d="M9 8V5a3 3 0 0 1 6 0v3"/></svg> Bag <span id="bag-count">0</span></button>
+        </div>
+        <nav class="wrap nav" aria-label="Shop categories">
+            <a class="{{ 'active' if not category|default('') else '' }}" href="{{ url_for('home') }}">Shop all</a>
+            {% for c in categories|default([]) %}<a class="{{ 'active' if c.name|lower == category|default('')|lower else '' }}" href="{{ url_for('home', category=c.name) }}">{{ c.name }}</a>{% endfor %}
+        </nav>
+    </header>
+    <main class="wrap">{% block content %}{% endblock %}</main>
+    <footer class="site-footer"><div class="wrap footer"><div><a class="brand" href="{{ url_for('home') }}">campus<span>supply</span></a><p>Tech, books and everyday essentials.</p></div><div><a href="{{ url_for('home') }}">Shop all products</a><p>Student database project · Demo store</p></div></div></footer>
+    <dialog id="bag-dialog" aria-labelledby="bag-title">
+        <div class="bag-heading"><h2 id="bag-title">Your bag</h2><button type="button" id="close-bag" aria-label="Close bag">×</button></div>
+        <div id="bag-items"></div>
+        <div class="bag-total"><span>Subtotal</span><strong id="bag-subtotal">$0.00</strong></div>
+        <p class="bag-note">Demo shopping bag only. Orders and payments are not processed, and adding an item does not reserve stock.</p>
+        <button type="button" class="primary" id="continue-shopping">Continue shopping</button>
+    </dialog>
+    <p id="shop-status" role="status" class="sr-only"></p>
+</body>
+</html>

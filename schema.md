@@ -1,83 +1,64 @@
 # E-Commerce Database Schema
 
-## ER Diagram
-
 ```mermaid
 erDiagram
-    CATEGORY ||--o{ PRODUCT : "contains"
-    VENDOR ||--o{ PRODUCT : "sells"
-    PRODUCT ||--o{ INVENTORY : "stocked as"
-    WAREHOUSE ||--o{ INVENTORY : "holds"
-    PRODUCT ||--o{ REVIEW : "receives"
-
+    CATEGORY ||--o{ PRODUCT : contains
+    VENDOR ||--o{ PRODUCT : sells
+    PRODUCT ||--o{ INVENTORY : stocked_as
+    WAREHOUSE ||--o{ INVENTORY : holds
+    PRODUCT ||--o{ REVIEW : receives
     CATEGORY {
         int category_id PK
-        varchar name "NOT NULL, UNIQUE"
+        varchar name UK
         text description
     }
-
     VENDOR {
         int vendor_id PK
-        varchar name "NOT NULL"
+        varchar name
         varchar email
         varchar phone
         varchar address
     }
-
     PRODUCT {
         int product_id PK
-        varchar name "NOT NULL"
+        varchar name
         text description
-        decimal price "NOT NULL"
+        decimal price
         int category_id FK
         int vendor_id FK
     }
-
     WAREHOUSE {
         int warehouse_id PK
-        varchar name "NOT NULL"
+        varchar name
         varchar address
         varchar city
         varchar state
         int capacity
     }
-
     INVENTORY {
         int product_id PK, FK
         int warehouse_id PK, FK
-        int quantity "NOT NULL, DEFAULT 0"
+        int quantity
         datetime last_updated
     }
-
     REVIEW {
         int review_id PK
         int product_id FK
         varchar reviewer_name
-        int rating "CHECK 1-5"
+        int rating
         text comment
         date review_date
     }
 ```
 
-## Tables
+## Relationships and constraints
 
-| Table | Purpose |
-|---|---|
-| **Category** | Product categories (e.g. Electronics, Books) |
-| **Vendor** | Sellers who list products |
-| **Product** | Product name, description, price; links to its category and vendor |
-| **Warehouse** | Storage locations |
-| **Inventory** | Quantity of each product in each warehouse (junction table) |
-| **Review** | Customer ratings (1–5) and comments for products |
+- Category to Product: one-to-many. Category names are unique.
+- Vendor to Product: one-to-many. Each product has one vendor in this design.
+- Product to Warehouse: many-to-many through Inventory. Its composite primary key prevents a duplicate product/warehouse pair.
+- Product to Review: one-to-many. Review ratings must be between 1 and 5.
+- Prices, inventory quantities and warehouse capacities cannot be negative. Foreign keys prevent orphan records.
 
-## Relationships
+Availability is calculated with `SUM(inventory.quantity)` and defaults to zero when a product has no inventory rows. Average rating is calculated with `AVG(review.rating)` and remains null when no reviews exist. Inventory and reviews are grouped independently before they are joined to the product, preventing double counting.
 
-- **Category → Product** (1:N): each product belongs to one category.
-- **Vendor → Product** (1:N): each product is sold by one vendor.
-- **Product ↔ Warehouse** (M:N): resolved through **Inventory**, which stores the quantity per warehouse.
-- **Product → Review** (1:N): a product can have many reviews.
-
-## Derived Values
-
-- **Average rating** = `AVG(Review.rating)` per product (computed, not stored).
-- **Current availability** = `SUM(Inventory.quantity)` per product; "In Stock" if > 0.
+The six tables follow the original team design. Category and vendor foreign keys are required in the product table. The database uses separate tables for category, vendor, warehouse and reviews rather than repeating their information in product records.

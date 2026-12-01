@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} | Campus Supply{% endblock %}
+{% block content %}
+<p class="breadcrumb detail-breadcrumb"><a href="{{ url_for('home') }}">Home</a> / <a href="{{ url_for('home', category=product.category_name) }}">{{ product.category_name }}</a> / {{ product.name }}</p>
+<section class="product-detail">
+    <div class="detail-photo">{% if product.product_id in range(1,13) %}<img src="{{ url_for('static', filename='assets/images/product-' ~ product.product_id ~ '.jpg') }}" alt="{{ product.name }}" width="350" height="350">{% else %}<span class="no-image">No photo available</span>{% endif %}</div>
+    <div class="detail-copy">
+        <p class="category-tag">{{ product.category_name }}</p>
+        <h1>{{ product.name }}</h1>
+        <p class="seller">Sold by {{ product.vendor_name }} · Item #{{ product.product_id }}</p>
+        <div class="rating">{% if product.average_rating is not none %}<span class="star">★</span> {{ '%.1f'|format(product.average_rating) }} / 5 <a href="#reviews">({{ product.review_count }} review{% if product.review_count != 1 %}s{% endif %})</a>{% else %}No reviews yet{% endif %}</div>
+        <p class="detail-price">${{ '%.2f'|format(product.price) }}</p>
+        <p class="detail-description">{{ product.description }}</p>
+        <div class="availability"><span class="stock {{ 'in' if product.stock > 0 else 'out' }}"><span class="stock-dot"></span>{{ 'In stock' if product.stock > 0 else 'Out of stock' }}</span><p><strong>{{ product.stock }}</strong> units available across all warehouses. <a href="#warehouse">View locations</a></p></div>
+        <div class="purchase-row">
+            <div class="quantity-field"><label for="quantity">Quantity</label><input id="quantity" type="number" min="1" max="{{ product.stock if product.stock > 0 else 1 }}" value="1" {% if product.stock == 0 %}disabled{% endif %}></div>
+            <button class="primary add-to-bag" type="button" data-product-id="{{ product.product_id }}" data-name="{{ product.name }}" data-price="{{ '%.2f'|format(product.price) }}" data-stock="{{ product.stock }}" {% if product.stock == 0 %}disabled{% endif %}>{{ 'Add to bag' if product.stock > 0 else 'Sold out' }}</button>
+        </div>
+        <p class="inline-note" id="add-feedback" aria-live="polite"></p>
+        <p class="item-note">Product photos are illustrative. Availability is retrieved from our inventory database.</p>
+    </div>
+</section>
+<section class="panel" id="warehouse">
+    <h2>Warehouse availability</h2><p class="muted">Stock by location</p>
+    {% if locations %}<div class="table-wrap"><table><thead><tr><th>Warehouse</th><th>Location</th><th>Capacity</th><th>Available units</th><th>Last updated</th></tr></thead><tbody>{% for w in locations %}<tr><td><strong>{{ w.name }}</strong></td><td>{{ w.address }}<br><span class="muted">{{ w.city }}, {{ w.state }}</span></td><td>{{ w.capacity }}</td><td><span class="stock {{ 'in' if w.quantity > 0 else 'out' }}">{{ w.quantity }}</span></td><td>{{ (w.last_updated|string)[:10] }}</td></tr>{% endfor %}</tbody><tfoot><tr><td colspan="3">Total available</td><td>{{ product.stock }}</td><td></td></tr></tfoot></table></div>{% else %}<p>No warehouse inventory records for this product.</p>{% endif %}
+</section>
+<div class="detail-grid">
+    <section class="panel" id="reviews"><h2>Customer reviews</h2>{% for r in reviews %}<article class="review"><div class="review-top"><strong>{{ r.reviewer_name }}</strong><span class="muted">{{ r.review_date }}</span></div><p class="rating"><span class="star" aria-hidden="true">{{ '★' * r.rating }}</span> {{ r.rating }}/5</p><p>{{ r.comment }}</p></article>{% else %}<p class="muted">No reviews have been recorded for this product.</p>{% endfor %}</section>
+    <section class="panel vendor-panel"><h2>About the seller</h2><h3>{{ seller.name }}</h3><dl class="vendor-info"><dt>Email</dt><dd>{{ seller.email }}</dd><dt>Phone</dt><dd>{{ seller.phone }}</dd><dt>Address</dt><dd>{{ seller.address }}</dd></dl></section>
+</div>
+{% endblock %}
